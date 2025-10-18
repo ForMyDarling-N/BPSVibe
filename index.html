@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Programing Student </title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        :root {
+            --color-dark-bg: #121212;
+            --color-card-bg: #222222;
+            --color-light-text: #F0F0F0;
+            --color-sub-accent: #B0B0B0;
+            --color-main-accent: #00E676; 
+            --color-form-bg: #333333;
+            --color-bg-headline: #2a2a2a; /* DIUBAH: Lebih terang */
+            --color-border: #333;
+            --font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--color-dark-bg);
+            color: var(--color-light-text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            height: 100vh;
+            overflow: hidden; 
+        }
+
+        a {
+            text-decoration: none;
+            color: var(--color-light-text);
+            transition: color 0.3s ease;
+        }
+
+        .accent-text { color: var(--color-main-accent); }
+
+        /* ============================================== */
+        /* LAYOUT & SECTIONS */
+        /* ============================================== */
+
+        .section {
+            height: 100vh; 
+            padding: 220px 5% 80px 5%; 
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start; 
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 10;
+            overflow-y: auto;
+            opacity: 1;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            transform: translateX(0);
+        }
+
+        .hidden-section {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(-100px);
+            pointer-events: none;
+        }
+        
+        .grid-layout { 
+            display: grid; 
+            grid-template-columns: 1fr; 
+            gap: 25px; 
+        }
+        
+        /* ============================================== */
+        /* BACKGROUND HEADLINE - DIUBAH BIAR LEBIH TERANG */
+        /* ============================================== */
+        .background-headline {
+            position: fixed;
+            top: 50%;
+            right: -5%;
+            transform: translateY(-50%) rotate(90deg);
+            font-size: 18vw;
+            font-weight: 900;
+            color: var(--color-bg-headline); /* Warna lebih terang */
+            z-index: 0;
+            opacity: 0.6; /* DIUBAH: opacity dinaikkan */
+            white-space: nowrap;
+            pointer-events: none;
+            text-transform: uppercase;
+            letter-spacing: 8px; /* DIUBAH: letter spacing lebih lebar */
+            text-shadow: 0 0 30px rgba(0, 230, 118, 0.3); /* DIUBAH: tambah shadow */
+        }
+
+        /* Background headline spesifik untuk setiap section */
+        #hero .background-headline::before { content: "Home"; }
+        #about .background-headline::before { content: "About"; }
+        #rules .background-headline::before { content: "Rules"; }
+        #admins .background-headline::before { content: "Team"; }
+        #contact .background-headline::before { content: "Contact"; }
+        #join .background-headline::before { content: "Join"; }
+        
+        .section > *:not(.background-headline) {
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Grid pattern untuk hero */
+        #hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0; 
+            background-image: 
+                linear-gradient(to right, var(--color-main-accent) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--color-main-accent) 1px, transparent 1px);
+            background-size: 40px 40px; 
+            opacity: 0.1; 
+            mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+        }
+        
+        /* ============================================== */
+        /* CARD & RULE BOX */
+        /* ============================================== */
+        .card, .rule-box { 
+            background-color: transparent; 
+            padding: 20px 0; 
+            border-radius: 0; 
+            border: none; 
+            border-bottom: 1px solid var(--color-border);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover, .rule-box:hover {
+            border-bottom-color: var(--color-main-accent);
+            transform: translateY(-2px);
+        }
+        
+        .grid-layout .card:last-child, 
+        .rules-grid .rule-box:last-child,
+        #admins .grid-layout .card:last-child {
+            border-bottom: none;
+        }
+        
+        .card h3, .rule-box h4 {
+            margin-bottom: 10px;
+            color: var(--color-main-accent);
+        }
+
+        .rule-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .rule-list li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .rule-list li:before {
+            content: "›";
+            color: var(--color-main-accent);
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        .protocol-item {
+            margin-bottom: 12px;
+            padding: 10px;
+            background: rgba(0, 230, 118, 0.05);
+            border-left: 3px solid var(--color-main-accent);
+        }
+
+        .cta-button { 
+            padding: 14px 24px; 
+            background-color: var(--color-main-accent); 
+            color: var(--color-dark-bg) !important; 
+            border-radius: 6px; 
+            font-weight: 700; 
+            transition: all 0.3s ease; 
+            display: inline-block; 
+            text-align: center; 
+            border: 2px solid transparent;
+        }
+        .cta-button:hover { 
+            transform: translateY(-3px); 
+            box-shadow: 0 8px 20px rgba(0, 230, 118, 0.3); 
+            background-color: transparent;
+            color: var(--color-main-accent) !important;
+            border-color: var(--color-main-accent);
+        }
+        .join-buttons { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px; 
+            margin-top: 30px; 
+        }
+
+        /* ============================================== */
+        /* HEADER & DROPDOWN NAV */
+        /* ============================================== */
+
+        #header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 3000;
+            background-color: rgba(18, 18, 18, 0.98);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 5%;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .logo-name { 
+            font-size: 1.2em; 
+            font-weight: 900; 
+            color: var(--color-light-text); 
+            letter-spacing: 1px;
+        }
+
+        .menu-toggle {
+            cursor: pointer;
+            font-size: 1.5em; 
+            color: var(--color-light-text);
+            transition: all 0.3s ease;
+            z-index: 2001;
+            padding: 8px;
+            border-radius: 4px;
+        }
+        .menu-toggle:hover {
+            color: var(--color-main-accent);
+            background: rgba(0, 230, 118, 0.1);
+            transform: rotate(90deg);
+        }
+        .menu-toggle.active {
+            color: var(--color-main-accent);
+            transform: rotate(45deg);
+        }
+
+        #nav-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 5%;
+            width: 180px;
+            background-color: var(--color-card-bg);
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            padding: 10px 0;
+            z-index: 1999;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            border: 1px solid var(--color-border);
+        }
+
+        #nav-dropdown.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        #nav-dropdown a {
+            display: block;
+            padding: 12px 20px;
+            font-size: 0.95em;
+            font-weight: 500;
+            color: var(--color-sub-accent);
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+
+        #nav-dropdown a:hover {
+            background-color: rgba(0, 230, 118, 0.1);
+            color: var(--color-main-accent);
+            border-left-color: var(--color-main-accent);
+        }
+        
+        /* ============================================== */
+        /* JUDUL STATIS OVERLAY */
+        /* ============================================== */
+        #section-title-overlay {
+            position: fixed;
+            top: 80px; 
+            left: 5%;
+            right: 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+            z-index: 1100;
+            pointer-events: none;
+            background: linear-gradient(180deg, var(--color-dark-bg) 0%, transparent 100%);
+            padding-bottom: 20px;
+            padding-top: 10px;
+        }
+
+        .static-section-header { 
+            font-size: 0.85em; 
+            color: var(--color-sub-accent); 
+            text-transform: uppercase; 
+            letter-spacing: 3px; 
+            margin-bottom: 8px; 
+            font-weight: 600;
+        }
+
+        .static-main-title {
+            font-size: 2.2em; 
+            font-weight: 900;
+            color: var(--color-light-text);
+            line-height: 1.2;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Loading indicator */
+        .section-loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--color-main-accent), transparent);
+            z-index: 4000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .section-loading.active {
+            opacity: 1;
+            animation: loading 1s ease-in-out infinite;
+        }
+
+        @keyframes loading {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* ============================================== */
+        /* FOOTER */
+        /* ============================================== */
+        #footer {
+            position: fixed; 
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--color-dark-bg);
+            padding: 20px 5%;
+            text-align: center;
+            font-size: 0.85em;
+            color: var(--color-sub-accent);
+            z-index: 150; 
+            border-top: 1px solid var(--color-border);
+        }
+        
+        /* ============================================== */
+        /* CONTACT SECTION */
+        /* ============================================== */
+        .contact-container { 
+            display: grid; 
+            grid-template-columns: 1fr; 
+            gap: 40px; 
+            position: relative;
+            z-index: 20; 
+            padding-bottom: 60px;
+        }
+        .contact-info { position: relative; }
+        .contact-list { 
+            list-style: none; 
+            padding-top: 20px; 
+            position: relative; 
+            z-index: 20; 
+        }
+        .contact-list li { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 25px; 
+            padding: 15px 0; 
+            border-bottom: 1px solid var(--color-border);
+            transition: all 0.3s ease;
+        }
+        .contact-list li:hover {
+            border-bottom-color: var(--color-main-accent);
+            transform: translateX(5px);
+        }
+        .contact-list .label { 
+            font-weight: 700; 
+            font-size: 0.9em; 
+            color: var(--color-sub-accent); 
+            margin-bottom: 5px; 
+        }
+        .contact-list .value { 
+            font-size: 1em; 
+            color: var(--color-light-text); 
+            word-break: break-all; 
+        }
+        .contact-list .icon { 
+            font-size: 1.8em; 
+            color: var(--color-sub-accent); 
+            margin-left: 20px; 
+            transition: all 0.3s ease;
+        }
+        .contact-list a:hover .icon { 
+            color: var(--color-main-accent); 
+            transform: scale(1.1);
+        }
+        .form-input { 
+            width: 100%; 
+            padding: 12px 0; 
+            background: none; 
+            border: none; 
+            border-bottom: 2px solid var(--color-sub-accent); 
+            color: var(--color-light-text); 
+            font-family: var(--font-family); 
+            font-size: 1em; 
+            margin-bottom: 25px; 
+            transition: all 0.3s ease;
+        }
+        .form-input:focus { 
+            outline: none; 
+            border-bottom: 2px solid var(--color-main-accent); 
+            box-shadow: 0 2px 0 0 var(--color-main-accent);
+        }
+        textarea.form-input { 
+            height: 120px; 
+            resize: vertical; 
+            padding-top: 15px; 
+            min-height: 100px;
+        }
+
+        /* ============================================== */
+        /* RESPONSIVENESS */
+        /* ============================================== */
+        @media (min-width: 769px) {
+            .section {
+                padding-top: 180px; 
+            }
+            .static-main-title { font-size: 2.8em; }
+            .grid-layout { grid-template-columns: repeat(2, 1fr); gap: 30px; }
+            .rules-grid { grid-template-columns: repeat(2, 1fr); }
+            .rule-box.expert-protocol { grid-column: 1 / -1; }
+            .contact-container { grid-template-columns: 1fr 1fr; }
+            .background-headline { 
+                font-size: 15vw;
+                right: -3%;
+                opacity: 0.7; /* DIUBAH: Lebih terang di desktop */
+            }
+            .join-buttons {
+                flex-direction: row;
+                justify-content: flex-start;
+            }
+            .join-buttons .cta-button {
+                flex: 1;
+                max-width: 250px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .section {
+                padding-top: 200px;
+            }
+            .static-main-title {
+                font-size: 1.8em;
+            }
+            #nav-dropdown {
+                width: 160px;
+                right: 3%;
+            }
+            .background-headline {
+                font-size: 20vw;
+                right: -8%;
+                opacity: 0.6; /* DIUBAH: Lebih terang di mobile */
+            }
+        }
+
+        /* Scrollbar custom */
+        .section::-webkit-scrollbar {
+            width: 6px;
+        }
+        .section::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .section::-webkit-scrollbar-thumb {
+            background: var(--color-main-accent);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Indicator -->
+    <div class="section-loading" id="section-loading"></div>
+
+    <header id="header">
+        <div class="logo-name">
+            BPS <span class="accent-text">[VIBE]</span>
+        </div>
+        
+        <i class="fa-solid fa-pen-to-square menu-toggle" id="menu-toggle"></i>
+        
+        <div id="nav-dropdown">
+            <a href="#hero" class="nav-link">Home</a>
+            <a href="#about" class="nav-link">About</a>
+            <a href="#rules" class="nav-link">Rulez</a>
+            <a href="#admins" class="nav-link">Team</a>
+            <a href="#contact" class="nav-link">Contact</a>
+            <a href="#join" class="nav-link" style="color: var(--color-main-accent); font-weight: 700;">Join Squad</a>
+        </div>
+    </header>
+    
+    <div id="section-title-overlay">
+        <p class="static-section-header" id="static-header">// BPS VIBE CHECK</p>
+        <h2 class="static-main-title" id="static-title">CODE. LEARN. <span class="accent-text">BUILD.</span> REPEAT.</h2>
+    </div>
+
+    <main>
+        <section id="hero" class="section active-section">
+            <h2 class="background-headline"></h2>
+            <p style="margin-top: 20px; font-size: 1.1em;">
+                Selamat datang di <strong>Hub</strong> programmer masa depan. Kami mengubah <span class="accent-text">syntax error</span> menjadi <span class="accent-text">solusi struktural</span> melalui penalaran logis yang serius.
+            </p>
+            <div class="join-buttons">
+                <a href="#rules" class="cta-button nav-link" style="background-color: transparent; border: 2px solid var(--color-main-accent); color: var(--color-main-accent) !important;">
+                    <i class="fas fa-book"></i> WAJIB BACA RULEZ
+                </a>
+            </div>
+        </section>
+
+        <section id="about" class="section hidden-section">
+            <h2 class="background-headline"></h2>
+            <div class="grid-layout">
+                <div class="card">
+                    <h3><i class="fas fa-code"></i> FOUNDATION</h3>
+                    <p>Dibentuk 2025/05/20. Tujuan utama: Belajar Faham Programmer. Kalo salah koreksi, kalo bener kita belajar.</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-layer-group"></i> STACK FOCUS</h3>
+                    <p>Prioritas pada Python, Web (HTML/CSS/JS), Algoritma & Data Structure. Kami membedah ilmu hingga ke akarnya.</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-users"></i> OUR CULTURE</h3>
+                    <p>Level obrolan dominan: DESKRIPTIF—EKSPRESI / NARATIF—ARGUMENTATIF. Kontra-produktif *auto-mute*.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="rules" class="section hidden-section">
+            <h2 class="background-headline"></h2>
+            <div class="grid-layout rules-grid">
+                <div class="rule-box grand">
+                    <h4><i class="fas fa-ban"></i> LEVEL 1: GRAND RULES (STRICT)</h4>
+                    <ul class="rule-list">
+                        <li>Pasal A1: Info JUAL BELI APAPUN</li>
+                        <li>Pasal A2: Info PORNO/LGBTQIA+</li>
+                        <li>Pasal A3: SPAM STICKERS EKSPRESIF TANPA KONTEKS</li>
+                        <li>Pasal A4: Link Sharing hanya 1x/minggu (Minggu) untuk Edukatif.</li>
+                    </ul>
+                </div>
+
+                <div class="rule-box master">
+                    <h4><i class="fas fa-exclamation-triangle"></i> LEVEL 2: MASTER RULES (VIGOROUS)</h4>
+                    <ul class="rule-list">
+                        <li>Pasal B1: JENIS ARGUMEN ad-hominem/RASIS/POLITIK/DLL.</li>
+                        <li>Pasal B2: JENIS ARGUMEN ad-baculum/DEBAT KUSIR.</li>
+                        <li>Pasal B3: JARGON MOTIVATOR tanpa *Logical Reasoning*.</li>
+                        <li>Pasal B4: JENIS ARGUMEN ad-misericorsiam/BANYAK DRAMA.</li>
+                    </ul>
+                </div>
+
+                <div class="rule-box expert-protocol">
+                    <h4><i class="fas fa-star"></i> LEVEL 3: EXPERT PROTOCOL (DIAL-X)</h4>
+                    <p style="color: #AAA; margin-bottom: 15px;">Gunakan simbol ini untuk interaksi berkualitas:</p>
+                    <div class="protocol-item">(✅) | Simpan Ulasan/Setuju</div>
+                    <div class="protocol-item">(❇) | Sintesis/Ulasan</div>
+                    <div class="protocol-item">(🔃) | Dial-X / Elaborasi</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="admins" class="section hidden-section">
+            <h2 class="background-headline"></h2>
+            <div class="grid-layout">
+                <div class="card"><h3><i class="fas fa-crown"></i> Syeco (Architect)</h3><p>Pemimpin Grup & Pemateri. Fokus: Logika Struktural.</p></div>
+                <div class="card"><h3><i class="fas fa-comments"></i> Hanung (Whisperer)</h3><p>Pemateri & Admin. Fokus: Syntax, Logic Implementation.</p></div>
+                <div class="card"><h3><i class="fas fa-shield-alt"></i> Ayu (Vibe Guard)</h3><p>Admin & Keamanan. Fokus: Community Management.</p></div>
+                <div class="card"><h3><i class="fas fa-project-diagram"></i> Producers (Director)</h3><p>Admin. Fokus: Project Management & Planning.</p></div>
+                <div class="card"><h3><i class="fas fa-lock"></i> Sycho (Security)</h3><p>Keamanan Grup. Fokus: Ketertiban Umum.</p></div>
+                <div class="card"><h3><i class="fas fa-fire"></i> Nina (Firewall)</h3><p>Keamanan Grup. Fokus: Filtering & Moderation.</p></div>
+            </div>
+        </section>
+
+        <section id="contact" class="section hidden-section">
+            <h2 class="background-headline"></h2>
+            <div class="contact-container">
+                <div class="contact-info">
+                    <ul class="contact-list">
+                        <li>
+                            <div class="label-group">
+                                <p class="label">Email</p>
+                                <a href="mailto:hezzelgerald@gmail.com" class="value">hezzelgerald@gmail.com</a>
+                            </div>
+                            <i class="fa-solid fa-envelope icon"></i>
+                        </li>
+                        <li>
+                            <div class="label-group">
+                                <p class="label">WhatsApp</p>
+                                <a href="https://wa.me/6285141370204" target="_blank" class="value">+62 851 4137 0204</a>
+                            </div>
+                            <i class="fa-brands fa-whatsapp icon"></i>
+                        </li>
+                        <li>
+                            <div class="label-group">
+                                <p class="label">Github</p>
+                                <a href="https://github.com/raldzzxyz99" target="_blank" class="value">github.com/raldzzxyz99</a>
+                            </div>
+                            <i class="fa-brands fa-github icon"></i>
+                        </li>
+                        <li>
+                            <div class="label-group">
+                                <p class="label">TikTok</p>
+                                <a href="https://tiktok.com/@raldzzxyz_" target="_blank" class="value">tiktok.com/raldzzxyz_</a>
+                            </div>
+                            <i class="fa-brands fa-tiktok icon"></i>
+                        </li>
+                        <li>
+                            <div class="label-group">
+                                <p class="label">Instagram</p>
+                                <a href="https://instagram.com/raldzzxyz_" target="_blank" class="value">instagram.com/raldzzxyz_</a>
+                            </div>
+                            <i class="fa-brands fa-instagram icon"></i>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="contact-form">
+                    <form id="contact-form">
+                        <input type="text" id="name" name="name" class="form-input" placeholder="Name" required>
+                        <input type="email" id="email" name="email" class="form-input" placeholder="Email" required>
+                        <textarea id="message" name="message" class="form-input" placeholder="Write your message..." required></textarea>
+                        <button type="submit" class="cta-button" style="width: 100%; margin-top: 10px;">
+                            <i class="fas fa-paper-plane"></i> SEND MESSAGE
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section id="join" class="section hidden-section">
+            <h2 class="background-headline"></h2>
+            <p style="font-size: 1.1em; color: #AAA; max-width: 600px;">
+                Siap bergabung dengan squad developer yang serius belajar? Pilih akses di bawah.
+            </p>
+            
+            <div class="join-buttons">
+                <a href="https://chat.whatsapp.com/GgSzNVJuCyuKmzTELP4Bc9" target="_blank" class="cta-button" style="background-color: #25D366;">
+                    <i class="fab fa-whatsapp"></i> JOIN GRUP WA BPS
+                </a>
+                <a href="https://whatsapp.com/channel/0029Vagor7K29752F7GsPh24" target="_blank" class="cta-button" style="background-color: #3B5998;">
+                    <i class="fas fa-broadcast-tower"></i> FOLLOW BPS CHANNEL
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer id="footer">
+        <p>BPS VIBE &copy; 2025 | Made with Code and Coffee. Not a bug, it's a feature.</p>
+    </footer>
+
+    <script>
+        // Data Judul untuk setiap Section
+        const sectionData = {
+            '#hero': { header: '// BPS VIBE CHECK', title: 'CODE. LEARN. BUILD. REPEAT.' },
+            '#about': { header: '// TENTANG KAMI', title: 'Squad yang fokus pada LOGIKA, bukan cuma jargon.' },
+            '#rules': { header: '// VIBE CODE', title: 'THE PROTOCOL' },
+            '#admins': { header: '// TEAM', title: 'Meet The Core Devs' },
+            '#contact': { header: '// HUB & MESSAGE', title: 'GET IN TOUCH.' },
+            '#join': { header: '// AKSES GRUP', title: 'STOP STALKING, START CODING.' }
+        };
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuToggle = document.getElementById('menu-toggle');
+            const navDropdown = document.getElementById('nav-dropdown');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('.section');
+            const staticHeader = document.getElementById('static-header');
+            const staticTitle = document.getElementById('static-title');
+            const loadingIndicator = document.getElementById('section-loading');
+            const contactForm = document.getElementById('contact-form');
+
+            // Fungsi untuk Memperbarui Judul Overlay
+            function updateTitleOverlay(sectionId) {
+                const data = sectionData[sectionId];
+                
+                if (data && staticHeader && staticTitle) {
+                    staticHeader.textContent = data.header;
+                    
+                    let formattedTitle = data.title.replace(/LOGIKA|BUILD|PROTOCOL|Core Devs|GET IN TOUCH|STOP STALKING|START CODING|REPEAT/g, 
+                        match => `<span class="accent-text">${match}</span>`);
+                    
+                    staticTitle.innerHTML = formattedTitle;
+                }
+            }
+
+            // Fungsi loading indicator
+            function showLoading() {
+                loadingIndicator.classList.add('active');
+                setTimeout(() => {
+                    loadingIndicator.classList.remove('active');
+                }, 600);
+            }
+
+            // Fungsi untuk Mengubah Tampilan Section
+            function showSection(targetId) {
+                showLoading();
+                
+                // Sembunyikan semua section
+                sections.forEach(section => {
+                    section.classList.add('hidden-section');
+                    section.scrollTop = 0; 
+                });
+
+                // Tampilkan section target setelah delay
+                setTimeout(() => {
+                    const targetSection = document.querySelector(targetId);
+                    if (targetSection) {
+                        targetSection.classList.remove('hidden-section');
+                        targetSection.scrollTop = 0; 
+                    }
+                    
+                    // Update Judul Overlay
+                    updateTitleOverlay(targetId);
+                }, 300);
+            }
+            
+            // Inisiasi: Tampilkan Home
+            showSection('#hero');
+
+            // 1. Toggle Dropdown Functionality
+            menuToggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                navDropdown.classList.toggle('open');
+                menuToggle.classList.toggle('active');
+            });
+
+            // 2. Handle Klik Link Navigasi
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    
+                    const targetId = link.getAttribute('href');
+                    showSection(targetId);
+
+                    // Tutup menu dropdown
+                    navDropdown.classList.remove('open');
+                    menuToggle.classList.remove('active');
+                });
+            });
+            
+            // 3. Close dropdown jika klik di luar
+            document.addEventListener('click', (e) => {
+                if (!navDropdown.contains(e.target) && !menuToggle.contains(e.target)) {
+                    navDropdown.classList.remove('open');
+                    menuToggle.classList.remove('active');
+                }
+            });
+
+            // 4. Handle form submission
+            if (contactForm) {
+                contactForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    alert('Pesan berhasil dikirim! Kami akan membalas segera.');
+                    contactForm.reset();
+                });
+            }
+
+            // 5. Handle escape key untuk close dropdown
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    navDropdown.classList.remove('open');
+                    menuToggle.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
